@@ -59,6 +59,9 @@ async function boot(): Promise<void> {
   const updateUI = (v: UIStateView): void => {
     const onTitle = v.phase === 'title';
     titleOverlay.classList.toggle('hidden', !onTitle);
+    if (!onTitle && (history.state as { root?: boolean } | null)?.root) {
+      history.pushState({ app: true }, '');
+    }
     hudRoot.classList.toggle('hidden', onTitle);
 
     statBest.textContent = v.stats.bestBankroll.toLocaleString();
@@ -159,6 +162,43 @@ async function boot(): Promise<void> {
   rulesModal.addEventListener('click', (e) => {
     if (e.target === rulesModal) {
       rulesModal.classList.add('hidden');
+    }
+  });
+
+
+  // Android/browser Back button: never exit straight from a match
+  const leaveModal = byId<HTMLDivElement>('leave-modal');
+  let skipPop = false;
+  history.replaceState({ root: true }, '');
+  window.addEventListener('popstate', () => {
+    if (skipPop) {
+      skipPop = false;
+      return;
+    }
+    if (game.getSnapshot().phase === 'title') return;
+    if (!rulesModal.classList.contains('hidden')) {
+      rulesModal.classList.add('hidden');
+    } else if (leaveModal.classList.contains('hidden')) {
+      leaveModal.classList.remove('hidden');
+      game.setPaused(true);
+    } else {
+      leaveModal.classList.add('hidden');
+      game.setPaused(false);
+    }
+    history.pushState({ app: true }, '');
+  });
+  byId<HTMLButtonElement>('btn-keep-playing').addEventListener('click', () => {
+    audio.play('button_click');
+    leaveModal.classList.add('hidden');
+    game.setPaused(false);
+  });
+  byId<HTMLButtonElement>('btn-quit-title').addEventListener('click', () => {
+    leaveModal.classList.add('hidden');
+    rulesModal.classList.add('hidden');
+    game.goToTitle();
+    if ((history.state as { app?: boolean } | null)?.app) {
+      skipPop = true;
+      history.back();
     }
   });
 

@@ -4,6 +4,12 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
   <meta name="pillowfort:mobile-ready" content="portrait">
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#0d4b31">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Royal Flush">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
   <title>Royal Flush Three</title>
   <style>
     @font-face {
@@ -599,6 +605,19 @@
     </div>
   </div>
 
+  <!-- Leave Match Modal -->
+  <div id="leave-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="leave-heading">
+    <div class="modal-card">
+      <h2 id="leave-heading">Leave match?</h2>
+      <p>Your current match will be lost.</p>
+      <div class="modal-actions">
+        <button id="btn-keep-playing" class="btn-primary" type="button">Keep Playing</button>
+        <button id="btn-quit-title" class="util-btn" type="button">Quit to Title</button>
+      </div>
+    </div>
+  </div>
+
   <script src="dist/bundle.js"></script>
+  <script>if("serviceWorker"in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})}</script>
 </body>
 </html>

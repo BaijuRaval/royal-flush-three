@@ -180,6 +180,12 @@ export class PokerTableGame {
     this.startNextRound();
   }
 
+  public goToTitle(): void {
+    this.phase = 'title';
+    this.paused = false;
+    this.emitUI();
+  }
+
   public rebuyPlayer(): void {
     this.audio.unlock();
     this.audio.play('chip_stack');
